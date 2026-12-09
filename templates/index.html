@@ -43,7 +43,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 30px 60px;
+      padding: 14px 60px;
     }
 
     .logo {
@@ -73,16 +73,16 @@
     main {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 20px 80px;
+      padding: 4px 20px 30px;
     }
 
     /* ===== HERO SECTION ===== */
     .hero-section {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-top: 20px;
-      margin-bottom: 50px;
+      align-items: flex-start;
+      margin-top: 4px;
+      margin-bottom: 20px;
     }
 
     .hero-text {
@@ -91,18 +91,18 @@
     }
 
     .hero-text h1 {
-      font-size: 4rem;
+      font-size: 3.4rem;
       font-weight: 900;
-      line-height: 1.15;
-      margin-bottom: 20px;
+      line-height: 1.1;
+      margin-bottom: 12px;
       text-transform: uppercase;
     }
 
     .hero-text p {
-      font-size: 1.2rem;
+      font-size: 1.05rem;
       font-weight: 500;
       font-style: italic;
-      line-height: 1.5;
+      line-height: 1.45;
       max-width: 480px;
     }
 
@@ -116,7 +116,7 @@
     #drop-zone {
       width: 100%;
       max-width: 500px;
-      min-height: 280px;
+      min-height: 165px;
       border: 2px dashed var(--border);
       border-radius: 20px;
       display: flex;
@@ -124,7 +124,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 40px;
+      padding: 20px 32px;
       cursor: pointer;
       transition: all 0.3s;
     }
@@ -138,15 +138,15 @@
       background: transparent;
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 14px 28px;
-      font-size: 1.2rem;
+      padding: 12px 24px;
+      font-size: 1.05rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       gap: 12px;
       cursor: pointer;
       transition: all 0.3s;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       font-family: inherit;
     }
 
@@ -156,8 +156,8 @@
     }
 
     .upload-btn svg {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
     }
 
     .upload-btn:hover svg path {
@@ -165,9 +165,9 @@
     }
 
     .drop-text {
-      font-size: 1.1rem;
+      font-size: 0.98rem;
       font-weight: 500;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     #file-input {
@@ -177,10 +177,15 @@
     /* ===== HERO IMAGE ===== */
     .hero-image {
       width: 100%;
-      height: 450px;
+      height: calc(100vh - 295px);
+      min-height: 260px;
+      max-height: 460px;
       object-fit: cover;
-      margin-bottom: 60px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      object-position: center;
+      display: block;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
     }
 
     /* ===== PREVIEW SECTION ===== */
@@ -769,28 +774,6 @@
       }
     }
 
-    /* ===== UPLOAD TIPS ===== */
-    .upload-tips {
-      margin-top: 20px;
-      text-align: left;
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 2;
-      color: #444;
-      width: 100%;
-      border-top: 1px dashed #999;
-      padding-top: 16px;
-    }
-
-    .upload-tips-title {
-      font-weight: 900;
-      font-size: 0.88rem;
-      margin-bottom: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #000;
-    }
-
     /* ===== COLD-START SCREENS ===== */
     .cold-start-screen {
       background: #fff;
@@ -825,32 +808,6 @@
       font-weight: 600;
       margin-bottom: 16px;
       display: inline-block;
-    }
-
-    .cs-reasons {
-      text-align: left;
-      background: #fff9e6;
-      border: 1px solid #f0c040;
-      border-left: 4px solid #f0c040;
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      line-height: 2;
-    }
-
-    .cs-tips {
-      text-align: left;
-      background: #e8f8ef;
-      border: 1px solid #43e97b;
-      border-left: 4px solid #43e97b;
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 24px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      line-height: 2;
     }
 
     .cs-categories {
@@ -931,10 +888,9 @@
 <body>
 
   <header>
-    <div class="logo">AiChef</div>
+    <a href="/" class="logo" style="text-decoration:none;color:inherit;" onclick="goHome(event)">AiChef</a>
     <nav>
-      <a href="#">Home</a>
-      <a href="#">Recipe</a>
+      <a href="/" onclick="goHome(event)">Home</a>
     </nav>
     <div style="width:80px;"></div>
   </header>
@@ -959,23 +915,13 @@
           </button>
           <div class="drop-text">Kéo & thả ảnh nguyên liệu vào đây<br>AI sẽ phân tích và gợi ý món ăn tốt nhất cho bạn
           </div>
-          <div class="upload-tips">
-            <div class="upload-tips-title">💡 Ảnh tốt nhất khi:</div>
-            ✅ Nguyên liệu còn thô, chưa nấu<br>
-            ✅ Trải ra rõ ràng, không chồng nhau<br>
-            ✅ Ảnh sáng, không mờ<br>
-            ❌ Tránh ảnh món ăn đã nấu xong<br>
-            ❌ Tránh ảnh có chữ / logo / watermark đè lên<br>
-            ❌ Tránh ảnh ghép / collage nhiều ảnh — hãy upload từng ảnh riêng<br>
-            ❌ Tránh ảnh quá mờ hoặc độ phân giải thấp
-          </div>
         </div>
         <input type="file" id="file-input" accept="image/*" />
       </div>
     </div>
 
-    <img src="https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=1200"
-      alt="Ramen bowl" class="hero-image" id="hero-image">
+    <img src="{{ url_for('static', filename='template.jpg') }}"
+      alt="Phở Xưa" class="hero-image" id="hero-image">
 
     <!-- Preview Section -->
     <div id="preview-section">
@@ -1016,20 +962,14 @@
     <div id="no-result-section" style="display:none">
       <div class="cold-start-screen">
         <div class="cs-icon">📷</div>
-        <div class="cs-title">AI chưa nhận ra nguyên liệu trong ảnh này</div>
-        <div class="cs-reasons">
-          <strong>Có thể do:</strong><br>
-          • Ảnh tối, mờ hoặc chất lượng thấp<br>
-          • Nguyên liệu bị bọc / che khuất<br>
-          • Ảnh là món đã nấu — AI cần nguyên liệu thô chưa chế biến<br>
-          • Ảnh có chữ / logo / watermark đè lên<br>
-          • Ảnh ghép nhiều khung hình
-        </div>
-        <div class="cs-tips">
-          <strong>💡 Thử upload ảnh khác:</strong><br>
-          → Ảnh rõ, đủ sáng<br>
-          → Nguyên liệu thô, trải ra rõ ràng<br>
-          → 1 ảnh đơn, không watermark
+        <div class="cs-title">Chưa nhận diện được nguyên liệu trong ảnh</div>
+        <p style="font-size:1rem; font-weight:600; margin:0 0 18px; color:#333; line-height:1.6">
+          Hãy thử ảnh rõ nét với nguyên liệu thô, chưa chế biến:
+        </p>
+        <div class="cs-categories">
+          <span class="cs-cat-chip">💡 Rõ, đủ sáng</span>
+          <span class="cs-cat-chip">🥬 Nguyên liệu thô</span>
+          <span class="cs-cat-chip">📐 Trải tách rời</span>
         </div>
         <button class="cs-retry-btn" onclick="document.getElementById('file-input').click()">
           🖼️ Chọn ảnh khác
@@ -1114,6 +1054,24 @@
   </div>
 
   <script>
+    // ===== GO HOME =====
+    function goHome(e) {
+      if (e) e.preventDefault();
+      document.getElementById('preview-section').style.display = 'none';
+      document.getElementById('ingredients-section').style.display = 'none';
+      document.getElementById('results-section').style.display = 'none';
+      document.getElementById('no-result-section').style.display = 'none';
+      document.getElementById('cs-condiment-section').style.display = 'none';
+      document.getElementById('cs-low-score-banner').style.display = 'none';
+      document.getElementById('original-img').src = '';
+      document.getElementById('annotated-img').src = '';
+      document.getElementById('file-input').value = '';
+      const heroImg = document.getElementById('hero-image');
+      if (heroImg) heroImg.style.display = 'block';
+      if (typeof closeModal === 'function') closeModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     // ===== DRAG & DROP =====
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('file-input');
@@ -1215,7 +1173,9 @@
           return;
         }
 
-        document.getElementById('annotated-img').src = data.annotated_image + '?t=' + Date.now();
+        document.getElementById('annotated-img').src = data.annotated_image.startsWith('data:')
+          ? data.annotated_image
+          : data.annotated_image + '?t=' + Date.now();
 
         // Reset tất cả cold-start screens trước khi xử lý kết quả mới
         document.getElementById('no-result-section').style.display = 'none';

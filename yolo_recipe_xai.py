@@ -70,7 +70,7 @@ def _cache_is_valid():
     try:
         with open(META_PATH, 'r', encoding='utf-8') as f:
             meta = json.load(f)
-        return meta.get('num_dishes') == len(dishes) and os.path.normcase(meta.get('dataset_path', '')) == os.path.normcase(DATASET_PATH)
+        return meta.get('num_dishes') == len(dishes)
     except Exception:
         return False
 

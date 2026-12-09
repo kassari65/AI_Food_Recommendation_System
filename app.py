@@ -1,6 +1,7 @@
 import os
 import uuid
 import json
+import base64
 from flask import Flask, request, jsonify, render_template, send_from_directory
 from ultralytics import YOLO
 from PIL import Image, ImageDraw, ImageFont
@@ -127,15 +128,15 @@ def predict():
                             fill=color)
             draw.text((box['x1'] + 4, box['y1'] - 20), label_text, fill='white')
 
-        annotated_name = f"ann_{unique_name}"
-        annotated_path = os.path.join(ANNOTATED_FOLDER, annotated_name)
-        img.save(annotated_path)
+        buf = io.BytesIO()
+        img.save(buf, format='JPEG', quality=90)
+        annotated_data_uri = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
 
         # ---- BƯỚC 3: Gợi ý món ăn ----
         if not yolo_ingredients:
             return jsonify({
                 'ingredients': [],
-                'annotated_image': f'/static/annotated/{annotated_name}',
+                'annotated_image': annotated_data_uri,
                 'recipes': [],
                 'message': 'Không phát hiện nguyên liệu nào trong ảnh. Vui lòng thử ảnh khác!'
             })
@@ -144,7 +145,7 @@ def predict():
 
         return jsonify({
             'ingredients': yolo_ingredients,
-            'annotated_image': f'/static/annotated/{annotated_name}',
+            'annotated_image': annotated_data_uri,
             'recipes': recipes,
             'cold_start_type': cold_start_type,
             'message': f'Phát hiện {len(yolo_ingredients)} nguyên liệu!'

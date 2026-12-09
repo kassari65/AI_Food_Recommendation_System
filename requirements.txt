@@ -1,0 +1,18 @@
+# Core - bắt buộc để chạy web demo (app.py) và engine gợi ý (yolo_recipe_xai.py)
+# Đã test trên Windows 11 + Python 3.10.11 (CPU)
+# Cài torch bản CPU TRƯỚC (xem README > Setup), sau đó: pip install -r requirements.txt
+torch==2.3.1
+flask==3.1.2
+ultralytics==8.4.63
+transformers==4.46.3
+underthesea==9.5.0
+scikit-learn==1.7.2
+numpy==1.26.4
+pillow==11.3.0
+
+# Optional - chỉ cần khi cào lại dữ liệu Cookpad / chạy notebook tiền xử lý
+# cloudscraper==1.2.71
+# beautifulsoup4==4.14.2
+# pandas==1.4.2
+# matplotlib
+# seaborn
