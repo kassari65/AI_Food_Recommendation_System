@@ -29,10 +29,10 @@
 ## 1. Project Overview
 
 AiChef is an intelligent culinary assistant designed for home cooks asking: *"What can I cook with the ingredients currently in my fridge?"* 
-Users simply take or upload a single photo of raw food ingredients. The system detects ingredients via a fine-tuned **YOLOv11n** model, maps them to semantic representations via **PhoBERT**, and applies an **Explainable AI (XAI)** rule engine to rank **11,359 Vietnamese recipes** from Cookpad, returning the Top-10 best-matching dishes with human-readable rationales.
+Users simply take or upload **1 to 5 photos** of raw food ingredients. The system detects and merges ingredients across all images via a fine-tuned **YOLOv11n** model, maps them to semantic representations via **PhoBERT**, and applies an **Explainable AI (XAI)** rule engine to rank **11,359 Vietnamese recipes** from Cookpad, returning the Top-10 best-matching dishes with human-readable rationales.
 
 **Scope of Version 1.0:**
-- Upload ingredient images via web drag-and-drop or REST API.
+- Upload 1 or multiple ingredient images (up to 5 images per request) via web drag-and-drop or REST API.
 - Automatic detection of 57 ingredient classes with annotated bounding boxes.
 - Recipe ranking based on ingredient coverage, cooking time, and community likes.
 - Plain-language explanation for every recommendation (matching items, missing ingredients to buy, and wasted ingredients).
@@ -211,7 +211,8 @@ All operational constants and paths are centrally declared within `app.py` and `
 |---|---|---|---|
 | `YOLO_MODEL_PATH` | `app.py` | `models/best.pt` | File path to fine-tuned YOLO11n weights |
 | `CONFIDENCE_THRESHOLD` | `app.py` | `0.25` | Minimum bounding-box confidence to accept an ingredient |
-| `MAX_CONTENT_LENGTH` | `app.py` | `16 * 1024 * 1024` (16 MB) | Maximum permissible upload image size |
+| `MAX_CONTENT_LENGTH` | `app.py` | `32 * 1024 * 1024` (32 MB) | Maximum total upload payload size (up to 5 images) |
+| `MAX_IMAGES` | `app.py` | `5` | Maximum number of images accepted per request |
 | `UPLOAD_FOLDER` | `app.py` | `uploads/` | Temporary file buffer (deleted immediately post-inference) |
 | `ANNOTATED_FOLDER` | `app.py` | `static/annotated/` | Legacy folder; `/api/predict` returns annotated images inline as base64 data URIs for stateless multi-container compatibility |
 | `DATASET_PATH` | `yolo_recipe_xai.py` | `datasets/cookpad_dataset_cleaned.json` | Path to cleaned Cookpad recipe database |
@@ -278,24 +279,30 @@ $$\text{Total Score} = \text{Rule Score} + 0.05 \times \text{Cosine Similarity}$
 
 ### Web Interface Workflow
 1. Open the public demo at **https://kassari65--aichef-food-recommendation-web.modal.run** (or `http://localhost:5000` locally).
-2. Drag and drop or browse for an image (`.jpg`, `.jpeg`, `.png`, $\le 16\text{ MB}$).
-3. Inspect the rendered image containing labeled bounding boxes and detected items.
+2. Drag and drop or browse for **1 to 5 images** (`.jpg`, `.jpeg`, `.png`, total $\le 32\text{ MB}$).
+3. Inspect the rendered image(s) containing labeled bounding boxes and the merged list of detected ingredients.
 4. Review Top-10 recipe cards showing matching percentages, cook time, and like count.
 5. Click any card to open the modal containing detailed step-by-step instructions, or click **Home** / **AiChef** to return to the home screen.
 
 ### REST API Documentation
 
 #### `POST /api/predict`
-Uploads an ingredient photo and returns detected objects along with ranked recipes.
+Uploads 1 to 5 ingredient photos and returns merged detected objects along with ranked recipes.
 
 * **Method**: `POST`
 * **Content-Type**: `multipart/form-data`
-* **Form Field**: `image` (binary file)
+* **Form Field**: `images` (1–5 binary files; single-file `image` field is also supported for backward compatibility)
 
-**Sample Request**:
+**Sample Request (Single or Multiple Images)**:
 ```bash
+# Single image
 curl -X POST http://127.0.0.1:5000/api/predict \
   -F "image=@samples/fridge_items.jpg"
+
+# Multiple images (up to 5)
+curl -X POST http://127.0.0.1:5000/api/predict \
+  -F "images=@samples/cabbage.jpg" \
+  -F "images=@samples/carrot.jpg"
 ```
 
 **Sample Response (HTTP 200 OK)**:
@@ -303,8 +310,13 @@ curl -X POST http://127.0.0.1:5000/api/predict \
 {
   "ingredients": ["bắp cải", "cà rốt"],
   "annotated_image": "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+  "annotated_images": [
+    "data:image/jpeg;base64,/9j/4AAQSkZJRg...",
+    "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+  ],
+  "image_count": 2,
   "cold_start_type": null,
-  "message": "Phát hiện 2 nguyên liệu!",
+  "message": "Phát hiện 2 nguyên liệu từ 2 ảnh!",
   "recipes": [
     {
       "title": "Bắp cải xào cà rốt",
@@ -328,8 +340,8 @@ curl -X POST http://127.0.0.1:5000/api/predict \
 
 **HTTP Status Codes**:
 * `200 OK`: Request succeeded.
-* `400 Bad Request`: Missing `image` field or empty filename (`{"error": "Không có file ảnh được gửi lên"}`).
-* `413 Payload Too Large`: Upload file exceeds 16 MB limit.
+* `400 Bad Request`: Missing image file or exceeding 5 images (`{"error": "Chỉ hỗ trợ tối đa 5 ảnh mỗi lần tải lên"}`).
+* `413 Payload Too Large`: Total upload payload exceeds 32 MB limit.
 * `500 Internal Server Error`: Server processing or model failure (`{"error": "Lỗi xử lý: <message>"}`).
 
 ---

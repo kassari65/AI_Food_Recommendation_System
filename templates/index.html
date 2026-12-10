@@ -202,6 +202,14 @@
       margin-bottom: 24px;
     }
 
+    .preview-grid.multi {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .preview-grid.multi .preview-card img {
+      height: 220px;
+    }
+
     @media (max-width: 768px) {
       .preview-grid {
         grid-template-columns: 1fr;
@@ -913,28 +921,20 @@
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             UPLOAD IMAGE HERE
           </button>
-          <div class="drop-text">Kéo & thả ảnh nguyên liệu vào đây<br>AI sẽ phân tích và gợi ý món ăn tốt nhất cho bạn
+          <div class="drop-text">Kéo & thả 1 hoặc nhiều ảnh nguyên liệu vào đây (tối đa 5 ảnh)<br>AI sẽ tổng hợp và gợi ý món ăn tốt nhất cho bạn
           </div>
         </div>
-        <input type="file" id="file-input" accept="image/*" />
+        <input type="file" id="file-input" accept="image/*" multiple />
       </div>
     </div>
 
-    <img src="{{ url_for('static', filename='template.jpg') }}"
+    <img src="/static/template.jpg"
+      onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='template.jpg';}"
       alt="Phở Xưa" class="hero-image" id="hero-image">
 
     <!-- Preview Section -->
     <div id="preview-section">
-      <div class="preview-grid">
-        <div class="preview-card">
-          <div class="preview-card-header">📷 Ảnh gốc</div>
-          <img id="original-img" src="" alt="Ảnh gốc" />
-        </div>
-        <div class="preview-card">
-          <div class="preview-card-header">🔍 YOLO đã nhận diện</div>
-          <img id="annotated-img" src="" alt="Ảnh đã nhận diện" />
-        </div>
-      </div>
+      <div class="preview-grid" id="preview-grid"></div>
     </div>
 
     <!-- Ingredients Section -->
@@ -1058,13 +1058,12 @@
     function goHome(e) {
       if (e) e.preventDefault();
       document.getElementById('preview-section').style.display = 'none';
+      document.getElementById('preview-grid').innerHTML = '';
       document.getElementById('ingredients-section').style.display = 'none';
       document.getElementById('results-section').style.display = 'none';
       document.getElementById('no-result-section').style.display = 'none';
       document.getElementById('cs-condiment-section').style.display = 'none';
       document.getElementById('cs-low-score-banner').style.display = 'none';
-      document.getElementById('original-img').src = '';
-      document.getElementById('annotated-img').src = '';
       document.getElementById('file-input').value = '';
       const heroImg = document.getElementById('hero-image');
       if (heroImg) heroImg.style.display = 'block';
@@ -1073,6 +1072,7 @@
     }
 
     // ===== DRAG & DROP =====
+    const MAX_IMAGES = 5;
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('file-input');
 
@@ -1084,15 +1084,14 @@
     dropZone.addEventListener('drop', e => {
       e.preventDefault();
       dropZone.classList.remove('drag-over');
-      const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) handleFile(file);
+      handleFiles(e.dataTransfer.files);
     });
     dropZone.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
       fileInput.click();
     });
     fileInput.addEventListener('change', e => {
-      if (e.target.files[0]) handleFile(e.target.files[0]);
+      if (e.target.files.length) handleFiles(e.target.files);
     });
 
     // ===== XAI CLASSIFIER =====
@@ -1115,14 +1114,56 @@
       return `<div class="card-rank ${cls}">${label}</div>`;
     }
 
-    // ===== HANDLE FILE =====
-    function handleFile(file) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById('original-img').src = e.target.result;
+    // ===== HANDLE FILES (1 OR MULTIPLE) =====
+    function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      if (files.length > MAX_IMAGES) {
+        alert(`Chỉ hỗ trợ tối đa ${MAX_IMAGES} ảnh mỗi lần tải lên!`);
+        fileInput.value = '';
+        return;
+      }
+
+      const previewGrid = document.getElementById('preview-grid');
+      previewGrid.innerHTML = '';
+
+      if (files.length === 1) {
+        previewGrid.classList.remove('multi');
+        previewGrid.innerHTML = `
+          <div class="preview-card">
+            <div class="preview-card-header">📷 Ảnh gốc</div>
+            <img id="original-img-0" src="" alt="Ảnh gốc" />
+          </div>
+          <div class="preview-card">
+            <div class="preview-card-header">🔍 YOLO đã nhận diện</div>
+            <img id="annotated-img-0" src="" alt="Ảnh đã nhận diện" />
+          </div>
+        `;
+        const reader = new FileReader();
+        reader.onload = e => {
+          document.getElementById('original-img-0').src = e.target.result;
+          document.getElementById('preview-section').style.display = 'block';
+        };
+        reader.readAsDataURL(files[0]);
+      } else {
+        previewGrid.classList.add('multi');
+        files.forEach((file, idx) => {
+          const card = document.createElement('div');
+          card.className = 'preview-card';
+          card.innerHTML = `
+            <div class="preview-card-header" id="preview-header-${idx}">📷 Ảnh ${idx + 1}</div>
+            <img id="annotated-img-${idx}" src="" alt="Ảnh ${idx + 1}" />
+          `;
+          previewGrid.appendChild(card);
+
+          const reader = new FileReader();
+          reader.onload = e => {
+            document.getElementById(`annotated-img-${idx}`).src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
         document.getElementById('preview-section').style.display = 'block';
-      };
-      reader.readAsDataURL(file);
+      }
 
       document.getElementById('ingredients-section').style.display = 'none';
       document.getElementById('results-section').style.display = 'none';
@@ -1134,22 +1175,23 @@
       const heroImg = document.getElementById('hero-image');
       if (heroImg) heroImg.style.display = 'none';
 
-      uploadAndPredict(file);
+      uploadAndPredict(files);
     }
 
     // ===== UPLOAD =====
-    async function uploadAndPredict(file) {
+    async function uploadAndPredict(files) {
       const loading = document.getElementById('loading-overlay');
       const loadingStep = document.getElementById('loading-step');
       loading.classList.add('active');
 
       const steps = [
-        '🔍 YOLO đang quét nguyên liệu...',
+        `🔍 YOLO đang quét ${files.length > 1 ? files.length + ' ảnh' : 'nguyên liệu'}...`,
         '🧠 PhoBERT đang tính Vector ngữ nghĩa...',
         '⚡ XAI Rule Engine đang chấm điểm...',
         '🏆 Đang xếp hạng top 10 món ăn...'
       ];
       let si = 0;
+      loadingStep.textContent = steps[0];
       const stepInterval = setInterval(() => {
         si = (si + 1) % steps.length;
         loadingStep.textContent = steps[si];
@@ -1157,7 +1199,7 @@
 
       try {
         const formData = new FormData();
-        formData.append('image', file);
+        files.forEach(file => formData.append('images', file));
 
         const res = await fetch('/api/predict', {
           method: 'POST',
@@ -1167,15 +1209,24 @@
 
         clearInterval(stepInterval);
         loading.classList.remove('active');
+        fileInput.value = '';
 
         if (data.error) {
           alert('Lỗi: ' + data.error);
           return;
         }
 
-        document.getElementById('annotated-img').src = data.annotated_image.startsWith('data:')
-          ? data.annotated_image
-          : data.annotated_image + '?t=' + Date.now();
+        const annotatedList = data.annotated_images || (data.annotated_image ? [data.annotated_image] : []);
+        annotatedList.forEach((src, idx) => {
+          const imgEl = document.getElementById(`annotated-img-${idx}`);
+          if (imgEl) {
+            imgEl.src = src.startsWith('data:') ? src : src + '?t=' + Date.now();
+          }
+          const headerEl = document.getElementById(`preview-header-${idx}`);
+          if (headerEl) {
+            headerEl.textContent = `🔍 YOLO nhận diện — Ảnh ${idx + 1}`;
+          }
+        });
 
         // Reset tất cả cold-start screens trước khi xử lý kết quả mới
         document.getElementById('no-result-section').style.display = 'none';
